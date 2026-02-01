@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useCreateReview } from "@/hooks/use-reviews";
 import { Layout } from "@/components/Layout";
-import { Card, CardContent } from "@/components/Card";
-import { Button } from "@/components/Button";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { GitPullRequest, FileCode, ArrowLeft, Play } from "lucide-react";
+import { GitPullRequest, FileCode, ArrowLeft, Sparkles, Link2, FileText, Loader2 } from "lucide-react";
 import { Link } from "wouter";
 
 export default function NewReview() {
@@ -30,84 +30,143 @@ export default function NewReview() {
   return (
     <Layout>
       <div className="max-w-2xl mx-auto">
-        <div className="mb-6">
+        {/* Header */}
+        <div className="mb-8">
           <Link href="/">
-            <Button variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground mb-4">
+            <Button variant="ghost" size="sm" className="mb-4 -ml-2 text-muted-foreground hover:text-foreground" data-testid="button-back">
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Dashboard
             </Button>
           </Link>
-          <h1 className="text-3xl font-bold tracking-tight">Create New Review</h1>
-          <p className="text-muted-foreground mt-2">
-            Submit a Pull Request URL or paste a raw diff to generate a comprehensive test plan.
-          </p>
+          
+          <div className="flex items-center gap-4 mb-3">
+            <div className="p-3 bg-gradient-to-br from-primary to-purple-600 rounded-xl shadow-lg">
+              <Sparkles className="w-6 h-6 text-white" />
+            </div>
+            <div>
+              <h1 className="text-3xl font-bold tracking-tight">Create New Review</h1>
+              <p className="text-muted-foreground mt-1">
+                Provide a PR URL or paste a diff to generate test cases
+              </p>
+            </div>
+          </div>
         </div>
 
-        <Card className="border-2">
-          <CardContent className="p-6">
+        {/* Main Card */}
+        <Card className="shadow-xl border-2">
+          <CardContent className="p-0">
             <Tabs defaultValue="url" onValueChange={setActiveTab} className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-8 h-auto p-1 bg-secondary rounded-xl">
-                <TabsTrigger 
-                  value="url" 
-                  className="py-3 rounded-lg data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all"
-                >
-                  <GitPullRequest className="w-4 h-4 mr-2" />
-                  GitHub URL
-                </TabsTrigger>
-                <TabsTrigger 
-                  value="diff"
-                  className="py-3 rounded-lg data-[state=active]:bg-white data-[state=active]:text-primary data-[state=active]:shadow-sm transition-all"
-                >
-                  <FileCode className="w-4 h-4 mr-2" />
-                  Raw Diff
-                </TabsTrigger>
-              </TabsList>
+              {/* Tab Headers */}
+              <div className="border-b bg-muted/30 p-1.5">
+                <TabsList className="grid w-full grid-cols-2 h-auto p-1 bg-muted/50 rounded-lg">
+                  <TabsTrigger 
+                    value="url" 
+                    className="py-3 px-4 rounded-md data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all flex items-center gap-2"
+                    data-testid="tab-url"
+                  >
+                    <Link2 className="w-4 h-4" />
+                    <span className="font-medium">From GitHub URL</span>
+                  </TabsTrigger>
+                  <TabsTrigger 
+                    value="diff"
+                    className="py-3 px-4 rounded-md data-[state=active]:bg-background data-[state=active]:shadow-sm transition-all flex items-center gap-2"
+                    data-testid="tab-diff"
+                  >
+                    <FileText className="w-4 h-4" />
+                    <span className="font-medium">Paste Raw Diff</span>
+                  </TabsTrigger>
+                </TabsList>
+              </div>
 
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <TabsContent value="url" className="mt-0 space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Repository Pull Request URL</label>
+              <form onSubmit={handleSubmit}>
+                {/* URL Tab Content */}
+                <TabsContent value="url" className="m-0 p-6 space-y-6">
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold flex items-center gap-2">
+                      <GitPullRequest className="w-4 h-4 text-muted-foreground" />
+                      Pull Request URL
+                    </label>
                     <div className="relative">
-                      <GitPullRequest className="absolute left-3 top-3 w-5 h-5 text-muted-foreground" />
                       <Input
                         placeholder="https://github.com/owner/repo/pull/123"
-                        className="pl-10 h-12 text-base font-mono"
+                        className="h-14 text-base pl-4 pr-4 font-mono bg-muted/30 border-2 focus:border-primary/50"
                         value={prUrl}
                         onChange={(e) => setPrUrl(e.target.value)}
-                        required
+                        data-testid="input-pr-url"
                       />
                     </div>
-                    <p className="text-xs text-muted-foreground">
-                      Must be a public repository URL.
+                    <p className="text-sm text-muted-foreground flex items-start gap-2">
+                      <span className="text-amber-500">*</span>
+                      The repository must be public for automatic diff fetching
                     </p>
+                  </div>
+
+                  <div className="bg-muted/30 rounded-xl p-4 space-y-2">
+                    <h4 className="font-medium text-sm">What happens next?</h4>
+                    <ul className="text-sm text-muted-foreground space-y-1">
+                      <li className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                        We'll fetch the diff from GitHub
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                        AI analyzes the code changes
+                      </li>
+                      <li className="flex items-center gap-2">
+                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
+                        Generate QA-friendly test cases
+                      </li>
+                    </ul>
                   </div>
                 </TabsContent>
 
-                <TabsContent value="diff" className="mt-0 space-y-4">
-                  <div className="space-y-2">
-                    <label className="text-sm font-medium">Paste Diff Content</label>
+                {/* Diff Tab Content */}
+                <TabsContent value="diff" className="m-0 p-6 space-y-6">
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold flex items-center gap-2">
+                      <FileCode className="w-4 h-4 text-muted-foreground" />
+                      Diff Content
+                    </label>
                     <Textarea
-                      placeholder="diff --git a/file.ts b/file.ts..."
-                      className="min-h-[300px] font-mono text-xs leading-relaxed resize-none p-4"
+                      placeholder="diff --git a/src/file.ts b/src/file.ts
+--- a/src/file.ts
++++ b/src/file.ts
+@@ -1,5 +1,6 @@
+ function example() {
++  // New code here
+   return true;
+ }"
+                      className="min-h-[320px] font-mono text-sm leading-relaxed resize-none p-4 bg-muted/30 border-2 focus:border-primary/50"
                       value={diffContent}
                       onChange={(e) => setDiffContent(e.target.value)}
-                      required
+                      data-testid="input-diff-content"
                     />
-                    <p className="text-xs text-muted-foreground">
-                      Paste the raw output from `git diff` here.
+                    <p className="text-sm text-muted-foreground">
+                      Paste the output from <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">git diff</code> or copy from your PR
                     </p>
                   </div>
                 </TabsContent>
 
-                <div className="pt-4 border-t">
+                {/* Submit Button */}
+                <div className="p-6 pt-0">
                   <Button 
                     type="submit" 
-                    className="w-full h-12 text-base" 
-                    disabled={isInvalid}
-                    isLoading={createReview.isPending}
+                    size="lg"
+                    className="w-full h-14 text-base font-semibold shadow-lg shadow-primary/20 rounded-xl" 
+                    disabled={isInvalid || createReview.isPending}
+                    data-testid="button-analyze"
                   >
-                    <Play className="w-4 h-4 mr-2 fill-current" />
-                    Analyze & Generate Test Plan
+                    {createReview.isPending ? (
+                      <>
+                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                        Analyzing Code Changes...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="w-5 h-5 mr-2" />
+                        Analyze & Generate Test Plan
+                      </>
+                    )}
                   </Button>
                 </div>
               </form>
