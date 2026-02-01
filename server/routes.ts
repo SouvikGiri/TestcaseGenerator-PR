@@ -126,19 +126,35 @@ async function analyzeReview(reviewId: number, diffContent: string, prUrl: strin
       messages: [
         {
           role: "system",
-          content: `You are a QA Lead. Analyze the following git diff and generate a comprehensive test plan.
-          Focus on:
-          1. Functional Tests: What core features are changed?
-          2. Edge Cases: Boundary conditions, null checks, error handling.
-          3. Regression Tests: What existing functionality might break?
+          content: `You are an experienced QA Lead writing test cases for manual testers who are NOT developers. 
+          
+Your audience:
+- They don't read code or understand programming terms
+- They need clear, step-by-step instructions like a recipe
+- They test by clicking buttons and typing in forms
 
-          Return a JSON object with a "testCases" array. Each item should have:
-          - category: "functional", "edge_case", or "regression"
-          - title: Short title
-          - description: Detailed description
-          - steps: Array of strings for steps to reproduce/test
-          - expectedResult: What should happen
-          `
+Analyze the code changes and generate practical test cases.
+
+Categories:
+1. Functional Tests: "Does the new/changed feature work correctly?"
+2. Edge Cases: "What happens with unusual inputs or situations?"
+3. Regression Tests: "Did we accidentally break something that worked before?"
+
+For each test case, write:
+- title: A simple one-line summary (e.g., "User can save a new note")
+- description: What this test is checking, in plain English
+- steps: Numbered instructions like:
+  ["1. Open the app", "2. Click the 'Add' button", "3. Type 'Hello' in the text box", "4. Click 'Save'"]
+- expectedResult: What the tester should see when the test passes (e.g., "A success message appears and the note shows in the list")
+
+IMPORTANT RULES:
+- Never mention code, variables, functions, or file names
+- Write steps a non-technical person can follow
+- Be specific: say "Click the blue 'Submit' button" not "submit the form"
+- Include what data to enter (use realistic examples)
+- Describe what success looks like visually
+
+Return a JSON object with a "testCases" array.`
         },
         {
           role: "user",
@@ -189,18 +205,44 @@ export async function seedDatabase() {
       reviewId: review.id,
       category: "functional",
       title: "User can log in with valid credentials",
-      description: "Verify that a registered user can log in successfully.",
-      steps: ["Navigate to /login", "Enter valid email", "Enter valid password", "Click Submit"],
-      expectedResult: "User is redirected to dashboard"
+      description: "Make sure a registered user can successfully sign in to their account and see their personal dashboard.",
+      steps: [
+        "1. Open the app in your browser",
+        "2. Click the 'Sign In' button in the top right corner",
+        "3. In the Email field, type: john.smith@example.com",
+        "4. In the Password field, type: MyPassword123",
+        "5. Click the blue 'Sign In' button"
+      ],
+      expectedResult: "You should see a welcome message with the user's name and be taken to the main dashboard page. The navigation should now show 'My Account' instead of 'Sign In'."
     });
 
     await storage.createTestCase({
       reviewId: review.id,
       category: "edge_case",
-      title: "Login with empty password",
-      description: "Verify validation for required fields.",
-      steps: ["Navigate to /login", "Enter email", "Leave password empty", "Click Submit"],
-      expectedResult: "Error message 'Password is required' appears"
+      title: "Login shows error when password is left empty",
+      description: "Check that the app prevents login and shows a helpful message when the user forgets to enter their password.",
+      steps: [
+        "1. Open the app in your browser",
+        "2. Click the 'Sign In' button in the top right corner",
+        "3. In the Email field, type: john.smith@example.com",
+        "4. Leave the Password field completely empty",
+        "5. Click the blue 'Sign In' button"
+      ],
+      expectedResult: "A red error message should appear below the Password field saying 'Password is required'. The user should NOT be logged in and should stay on the sign-in page."
+    });
+
+    await storage.createTestCase({
+      reviewId: review.id,
+      category: "regression",
+      title: "Existing 'Forgot Password' link still works after login changes",
+      description: "Confirm that the password recovery feature wasn't accidentally broken by the new login updates.",
+      steps: [
+        "1. Open the app in your browser",
+        "2. Click the 'Sign In' button in the top right corner",
+        "3. Look for the 'Forgot your password?' link below the password field",
+        "4. Click on that link"
+      ],
+      expectedResult: "You should be taken to the password recovery page where you can enter your email to reset your password. The page should load without errors."
     });
   }
 }

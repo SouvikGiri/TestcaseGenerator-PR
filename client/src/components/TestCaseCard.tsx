@@ -56,31 +56,39 @@ export function TestCaseCard({ testCase, index }: TestCaseCardProps) {
           {getCategoryBadge(testCase.category)}
         </div>
 
-        <div className="mt-4 pl-8 grid gap-4 md:grid-cols-2">
-          {/* Steps */}
-          {testCase.steps && (
-            <div className="bg-secondary/30 rounded-lg p-3 text-sm">
-              <span className="font-mono text-xs text-muted-foreground uppercase tracking-wider font-bold block mb-2">
-                Steps to Reproduce
-              </span>
-              <ol className="list-decimal list-inside space-y-1 text-foreground/80">
+        <div className="mt-5 pl-8 space-y-4">
+          {/* Steps - Full Width for better readability */}
+          {testCase.steps && testCase.steps.length > 0 && (
+            <div className="bg-secondary/40 rounded-xl p-4">
+              <div className="flex items-center gap-2 mb-3">
+                <span className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+                  How to Test
+                </span>
+              </div>
+              <div className="space-y-2">
                 {testCase.steps.map((step, idx) => (
-                  <li key={idx} className="pl-1 marker:text-muted-foreground/50">
-                    {step}
-                  </li>
+                  <div key={idx} className="flex items-start gap-3 text-sm text-foreground/90 leading-relaxed">
+                    <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">
+                      {idx + 1}
+                    </span>
+                    <span className="pt-0.5">{step.replace(/^\d+\.\s*/, '')}</span>
+                  </div>
                 ))}
-              </ol>
+              </div>
             </div>
           )}
 
-          {/* Expected Result */}
-          <div className="bg-secondary/30 rounded-lg p-3 text-sm flex flex-col">
-            <span className="font-mono text-xs text-muted-foreground uppercase tracking-wider font-bold block mb-2">
-              Expected Result
-            </span>
-            <div className="text-foreground/80 italic flex-1 flex items-center">
-              "{testCase.expectedResult}"
+          {/* Expected Result - Highlighted */}
+          <div className="bg-green-500/10 border border-green-500/20 rounded-xl p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <CheckCircle2 className="w-4 h-4 text-green-600" />
+              <span className="text-xs font-bold text-green-700 dark:text-green-400 uppercase tracking-wider">
+                What Success Looks Like
+              </span>
             </div>
+            <p className="text-sm text-foreground/90 leading-relaxed">
+              {testCase.expectedResult}
+            </p>
           </div>
         </div>
       </Card>
