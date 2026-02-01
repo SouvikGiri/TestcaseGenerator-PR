@@ -133,19 +133,21 @@ Your audience:
 - They need clear, step-by-step instructions like a recipe
 - They test by clicking buttons and typing in forms
 
-Analyze the code changes and generate practical test cases.
+Analyze the code changes and generate practical test cases across ALL THREE categories:
 
-Categories:
-1. Functional Tests: "Does the new/changed feature work correctly?"
-2. Edge Cases: "What happens with unusual inputs or situations?"
-3. Regression Tests: "Did we accidentally break something that worked before?"
+1. "functional" - Tests that verify the new/changed feature works correctly (the happy path)
+2. "edge_case" - Tests for unusual inputs, boundary conditions, empty states, special characters, etc.
+3. "regression" - Tests to verify existing functionality wasn't broken by the changes
 
-For each test case, write:
+YOU MUST generate at least 2-3 test cases for EACH category. This is critical!
+
+For EACH test case, include ALL of these fields:
+- category: MUST be exactly one of: "functional", "edge_case", or "regression"
 - title: A simple one-line summary (e.g., "User can save a new note")
 - description: What this test is checking, in plain English
 - steps: Numbered instructions like:
   ["1. Open the app", "2. Click the 'Add' button", "3. Type 'Hello' in the text box", "4. Click 'Save'"]
-- expectedResult: What the tester should see when the test passes (e.g., "A success message appears and the note shows in the list")
+- expectedResult: What the tester should see when the test passes
 
 IMPORTANT RULES:
 - Never mention code, variables, functions, or file names
@@ -153,8 +155,9 @@ IMPORTANT RULES:
 - Be specific: say "Click the blue 'Submit' button" not "submit the form"
 - Include what data to enter (use realistic examples)
 - Describe what success looks like visually
+- ALWAYS include the "category" field with the exact value
 
-Return a JSON object with a "testCases" array.`
+Return a JSON object: { "testCases": [ { "category": "functional", "title": "...", ... }, ... ] }`
         },
         {
           role: "user",
