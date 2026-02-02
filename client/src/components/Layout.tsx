@@ -6,7 +6,6 @@ import {
   LayoutDashboard, 
   Menu,
   X,
-  Sparkles,
   Moon,
   Sun
 } from "lucide-react";
@@ -48,12 +47,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                     <GitPullRequest className="w-5 h-5 text-white" />
                   </div>
                 </div>
-                <div className="flex flex-col">
-                  <span className="font-bold text-lg tracking-tight">PR Test Agent</span>
-                  <span className="text-[10px] text-muted-foreground -mt-0.5 flex items-center gap-1">
-                    <Sparkles className="w-3 h-3" /> AI-Powered
-                  </span>
-                </div>
+                <span className="font-bold text-lg tracking-tight">PR Test Agent</span>
               </div>
             </Link>
 
